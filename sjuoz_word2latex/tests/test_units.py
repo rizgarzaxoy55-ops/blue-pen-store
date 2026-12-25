@@ -498,3 +498,25 @@ def test_unicode_script_letters_and_broken_image():
     assert tex_escape("Lᵢ = wᵧᵢ, R²") == r"L\textsubscript{i} = w\textsubscript{γi}, R²"
     assert tex_escape("e⁻ᴱⁱ") == r"e$^{-}$\textsuperscript{Ei}"
     assert not image_ok(b"\x89PNG\r\n\x1a\n" + b"\x00" * 40)
+
+
+def test_first_page_break_like_journal_template():
+    """Dergi şablonu: ilk sayfa bitince "\\end{multicols} \\pagebreak \\newgeometry{…} \\begin{multicols}{2}"."""
+    from sjuoz.template import place_first_page_break, pages_from_aux, first_pass_tex
+    from sjuoz.writer import Writer
+    body = ("\\begin{document}\n\\begin{multicols}{2}\nOne. Two words here\\sjuozs{1} Three.\\sjuozp{2}\n\n"
+            "Four.\\sjuozp{3}\n\\end{multicols}\n")
+    assert "\\label{sjuozp#1}" in first_pass_tex(body)
+    assert pages_from_aux(r"\newlabel{sjuozp2}{{}{571}{}{x}{}}") == {"2": "571"}
+    out = place_first_page_break(body, "2")                   # paragraf sonu
+    assert "Three.\n\\end{multicols}\n\\pagebreak\n\\newgeometry{top=0.5in, bottom=0.75in" in out
+    assert "sjuoz" not in out.replace("sjuozp#", "")
+    mid = place_first_page_break(body, "1")                   # cümle sonu: devamı girintisiz
+    assert "\\begin{multicols}{2}\n\\noindent Three." in mid
+    assert place_first_page_break(body, "") == body.replace("\\sjuozs{1}", "").replace("\\sjuozp{2}", "").replace(
+        "\\sjuozp{3}", "")                                    # tek sayfa: geçiş yok
+
+    class W:
+        para_no = 0
+    marked = Writer.sentence_marks(W(), r"First (\textit{et al.}, 2020). Second ends. Third $a. B$ x.")
+    assert marked.count("\\sjuozs") == 2 and "\\textit{et al.}" in marked

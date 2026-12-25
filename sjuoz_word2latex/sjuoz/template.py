@@ -8,54 +8,42 @@ from .common import (BIDI, render_plain, tex_escape, title_case_caps, url_escape
 # --------------------------------------------------------------------------
 # Şablon
 # --------------------------------------------------------------------------
-TEMPLATE = r"""% !TEX program = xelatex
-%!TEX TS-program = xelatex
-% Bu dosya sjuoz_word2latex.py tarafından otomatik üretildi.
+TEMPLATE = r"""%!TEX TS-program = xelatex
+% !TEX program = xelatex
 \documentclass[9pt]{extarticle}
 \usepackage{multicol}
-\raggedcolumns  % sütun boyu doldurulmaz: başlık ve paragraf aralarında büyük boşluk açılmaz
-\usepackage[top=0.5in, bottom=0.75in, right=0.75in, left=0.75in, headheight=0.25in, includehead]{geometry}
+\usepackage[top=0.5in, bottom=0.5in, right=0.75in, left=0.75in, headheight=0.25in, includehead]{geometry}
+\usepackage[colorlinks=true, urlcolor=blue]{hyperref}
+\usepackage{xurl}
 \usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage{tabularx}
+\usepackage{nameref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=<<LINKCOLOR>>,
+    citecolor=<<LINKCOLOR>>
+}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{graphicx}
-% Denklem sütuna sığmazsa: önce 2, sonra 3 satıra bölünmüş biçimi; o da sığmazsa küçültülür
-\newsavebox{\sjuozeqbox}
-\newlength{\sjuozeqmax}
-\newcommand{\sjuozeqset}{\setlength{\sjuozeqmax}{\linewidth}\addtolength{\sjuozeqmax}{-2.5em}}
-\newcommand{\sjuozeqput}{\ifdim\wd\sjuozeqbox>\sjuozeqmax
-  \typeout{SJUOZ-EQ-SCALED: \theequation; \the\sjuozeqmax; \the\wd\sjuozeqbox}% kontrol raporu için
-  \resizebox{\sjuozeqmax}{!}{\usebox{\sjuozeqbox}}\else\usebox{\sjuozeqbox}\fi}
-\newcommand{\sjuozfit}[3]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}%
-  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #2$}\fi
-  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #3$}\fi\sjuozeqput}
-\newcommand{\sjuozfitone}[1]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}\sjuozeqput}
+\usepackage{url}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\centering}{\thesection.}{1.0em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\large\bfseries}{\thesubsubsection.}{0.5em}{}
+\usepackage{qrcode}
 \usepackage{xcolor}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{xltabular}
-\usepackage{pdflscape}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{qrcode}
-\usepackage{xurl}
+\usepackage{array}
+\usepackage{xltabular}
+\usepackage{pdflscape}
 \usepackage{lastpage}
-\usepackage{indentfirst}
-\usepackage{eso-pic}
-\usepackage{tikz}
-\usepackage[colorlinks=true, urlcolor=blue, linkcolor=<<LINKCOLOR>>, citecolor=<<LINKCOLOR>>]{hyperref}
-
-\titleformat{\section}{\large\bfseries\centering}{\thesection.}{1.0em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
-\titleformat{\subsubsection}{\large\bfseries}{\thesubsubsection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{8pt}{6pt}
-\titlespacing*{\subsection}{0pt}{8pt}{4pt}
-\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
-
+\raggedcolumns
 \newcommand{\titlesize}{\fontsize{12}{10}}
 \renewcommand{\normalsize}{\fontsize{9pt}{9pt}\selectfont}
 \renewcommand{\large}{\fontsize{10pt}{10pt}\selectfont}
@@ -66,113 +54,102 @@ TEMPLATE = r"""% !TEX program = xelatex
 \captionsetup[sub]{labelformat=parens, labelfont=bf, font=small, justification=centering}
 \definecolor{sjuozblue}{HTML}{C1D1EB}
 \definecolor{colorabs}{HTML}{E2EAF4}
-
-% Yazı tipleri: Times New Roman / Garamond yoksa benzerleri kullanılır
-\IfFontExistsTF{<<MAINFONT>>}{\setmainfont{<<MAINFONT>>}}{%
-  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
-    \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{}}}
-\IfFontExistsTF{<<HEADFONT>>}{\newfontfamily{\garamond}{<<HEADFONT>>}}{%
-  \IfFontExistsTF{EB Garamond}{\newfontfamily{\garamond}{EB Garamond}}{\newcommand{\garamond}{\rmfamily}}}
-
-<<RTL>>\newcommand{\sjuozdoi}{<<DOI>>}
-% İlk sayfadaki bilgi kutusunun sayfa altından yüksekliği ve metin için ayrılan boşluk
-\newcommand{\firstfooterbottom}{0.4in}
-\newcommand{\firstpagereserve}{1.4in}
-% Sadece ilk sayfada metin alanını kısalt; ilk sayfa basıldıktan sonra eski haline döndür
-\makeatletter
-\newlength{\sjuozfulltextheight}
-\AtBeginDocument{%
-  \setlength{\sjuozfulltextheight}{\textheight}%
-  \global\advance\textheight by -\firstpagereserve
-  \global\@colht\textheight \global\@colroom\textheight \global\vsize\textheight
-  \AddToHookNext{shipout/after}{\global\textheight\sjuozfulltextheight}}
-\makeatother
-
-% Başlık ve altlık (header/footer)
+\IfFontExistsTF{<<MAINFONT>>}{\setmainfont{<<MAINFONT>>}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\IfFontExistsTF{<<HEADFONT>>}{\newfontfamily{\garamond}{<<HEADFONT>>}}{\IfFontExistsTF{EB Garamond}{\newfontfamily{\garamond}{EB Garamond}}{\newcommand{\garamond}{\rmfamily}}}
+% Denklem sütuna sığmazsa: önce 2, sonra 3 satıra bölünmüş biçimi; o da sığmazsa küçültülür
+\newsavebox{\sjuozeqbox}
+\newlength{\sjuozeqmax}
+\newcommand{\sjuozeqset}{\setlength{\sjuozeqmax}{\linewidth}\addtolength{\sjuozeqmax}{-2.5em}}
+\newcommand{\sjuozeqput}{\ifdim\wd\sjuozeqbox>\sjuozeqmax
+  \typeout{SJUOZ-EQ-SCALED: \theequation; \the\sjuozeqmax; \the\wd\sjuozeqbox}%
+  \resizebox{\sjuozeqmax}{!}{\usebox{\sjuozeqbox}}\else\usebox{\sjuozeqbox}\fi}
+\newcommand{\sjuozfit}[3]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}%
+  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #2$}\fi
+  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #3$}\fi\sjuozeqput}
+\newcommand{\sjuozfitone}[1]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}\sjuozeqput}
+<<RTL>>\usepackage{fancyhdr}
+% The following is the header and footer for the document
 \pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\lhead{\large \textit{<<RUNHEAD>>}}
-\rhead{\small{\garamond{\textbf{SJUOZ|VOL<<VOL>>|<<MON3>> <<YEAR>>|P<<FIRSTPAGE>>-<<LASTPAGE>>}}}}
-\lfoot{\raisebox{8pt}{\textit{DOI:}\href{\sjuozdoi}{\textit{\small{\sjuozdoi}}}}}
-\cfoot{\raisebox{8pt}{\thepage}}
+        \fancyhf{}
+        \renewcommand{\headrulewidth}{0pt} %removes the lines at the header
+        \lhead{\large \textit{<<RUNHEAD>>}} \rhead{\small{\garamond{\textbf{SJUOZ|VOL<<VOL>>|<<MON3>> <<YEAR>>|P<<FIRSTPAGE>>-<<LASTPAGE>>}}}}
+        \lfoot{\raisebox{8pt}{\textit{DOI:}\href{<<DOI>>}{\textit{\small{<<DOI>>}}}}} \cfoot{\raisebox{8pt}{\thepage}}
+        \fancypagestyle{firstpage}{
+        \pagestyle{fancy}
+        \fancyhf{}
+        \renewcommand{\headrulewidth}{0pt}
+        \rhead{  \includegraphics[width=1.04in]{SJUOZ.png}}
+        \lhead{\colorbox{sjuozblue}{
+            \begin{minipage}[b]{0.83\textwidth}
+                \vspace{0.15cm}
+                \hspace{-3pt}\ \normalsize \noindent \garamond{Science Journal of University of Zakho}\\
+                \normalsize \textit{\garamond{DOI: <<DOI>>}}
+                \vspace{0.2cm}
+            \end{minipage}
+    } }
+   \cfoot{\raisebox{1in}{\begin{minipage}[t]{\textwidth}
+                \rule{\textwidth}{1.5pt} \\[0.15cm]
+                 \begin{minipage}[t]{0.2\textwidth}\hspace{1pt} \small Access this article online \\
+                    \vspace{0.1cm}
+                    {\hypersetup{urlcolor=black} %enviroment to force black QR
+                     \qrcode[height=2.6162cm]{<<ARTICLEURL>>}
+                    }
+                \end{minipage}\begin{minipage}[t]{0.4\textwidth}
+                    \small DOI:\href{<<DOI>>}{<<DOI>>} \\ \\[0.5cm]
+                Printed ISSN 2663-628X; \\
+                Electronic ISSN 2663-6298
+            \end{minipage}\begin{minipage}[t]{0.4\textwidth}\small \textbf{Science Journal of University of Zakho} \\
+                \textbf{Vol. <<VOL>>, No. <<ISSUE2>>, pp. <<FIRSTPAGE>>-<<LASTPAGE>>, <<MONTH>>-<<YEAR>>} \\[0.5cm]
+                This is an open access article under a CC BY-NC-SA 4.0 license \\
+                (\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{https://creativecommons.org/licenses/by-nc-sa/4.0/})
 
-\fancypagestyle{firstpage}{%
-  \fancyhf{}
-  \renewcommand{\headrulewidth}{0pt}
-  \rhead{\IfFileExists{SJUOZ.png}{\includegraphics[width=1.04in]{SJUOZ.png}}{\textbf{SJUOZ}}}
-  \lhead{\colorbox{sjuozblue}{%
-      \begin{minipage}[b]{0.83\textwidth}
-        \vspace{0.15cm}
-        \hspace{-3pt}\ \normalsize \noindent \garamond{Science Journal of University of Zakho}\\
-        \normalsize \textit{\garamond{DOI: \sjuozdoi}}
-        \vspace{0.2cm}
-      \end{minipage}}}
-}
-
-% İlk sayfanın altındaki bilgi kutusu (sayfaya mutlak konumla yerleştirilir)
-\newcommand{\sjuozfirstfooter}{%
-  \begin{minipage}[b]{\textwidth}
-      \rule{\textwidth}{1.5pt} \\[0.15cm]
-      \begin{minipage}[t]{0.2\textwidth}\hspace{1pt} \small Access this article online \\
-        \vspace{0.1cm}
-        {\hypersetup{urlcolor=black}\qrcode[height=2.6162cm]{<<ARTICLEURL>>}}
-      \end{minipage}\begin{minipage}[t]{0.4\textwidth}
-        \small DOI:\href{\sjuozdoi}{\sjuozdoi} \\ \\[0.5cm]
-        Printed ISSN 2663-628X; \\
-        Electronic ISSN 2663-6298
-      \end{minipage}\begin{minipage}[t]{0.4\textwidth}\small \textbf{Science Journal of University of Zakho} \\
-        \textbf{Vol. <<VOL>>, No. <<ISSUE2>>, pp. <<FIRSTPAGE>>-<<LASTPAGE>>, <<MONTH>>-<<YEAR>>} \\[0.5cm]
-        This is an open access article under a CC BY-NC-SA 4.0 license \\
-        (\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{https://creativecommons.org/licenses/by-nc-sa/4.0/})
-      \end{minipage} \\[0.15cm]
-      \rule{\textwidth}{1.5pt} \\[0.15cm]
-      \centering \normalsize \thepage
-  \end{minipage}}
-
-% ORCID simgesi: orcid.png varsa o, yoksa çizilmiş yeşil "iD" simgesi
-\definecolor{orcidgreen}{HTML}{A6CE39}
-\newcommand{\orcidicon}{\IfFileExists{orcid.png}{\includegraphics[width=9pt]{orcid.png}}{%
-  \tikz[baseline=-0.7ex]{\fill[orcidgreen] (0,0) circle (4.5pt);
-  \node[text=white, font=\fontsize{4.5pt}{4.5pt}\selectfont\bfseries, inner sep=0pt] at (0,0) {iD};}}}
-\newcommand{\orcidlink}[1]{\href{#1}{\orcidicon}}
+            \end{minipage} \\[0.15cm]
+            \rule{\textwidth}{1.5pt} \\[0.15cm]
+            \centering \normalsize \thepage
+        \end{minipage}}}
+    } %The header and footer for first page  ends here
 
 \begin{document}
+\newgeometry{top=0.5in, left=0.75in, right=0.75in, bottom=1.95in, headheight=0.25in, includehead}
 \setcounter{page}{<<PAGESTART>>}
 \thispagestyle{firstpage}
-\AddToShipoutPictureFG*{\put(\LenToUnit{0.75in},\LenToUnit{\firstfooterbottom}){\sjuozfirstfooter}}
 
-\noindent \large \textbf{<<ARTICLETYPE>>} \\[-5pt]
-\begin{center} \titlesize \textbf{<<TITLE>>} \end{center}
-\begin{center} \large \textbf{<<AUTHORS>>}
-\end{center}
-\noindent
+    \noindent \large \textbf{<<ARTICLETYPE>>} \\[-5pt]
+    \noindent \begin{center} \titlesize \textbf{<<TITLE>>} \end{center}
+    \noindent \begin{center} \large \textbf{<<AUTHORS>>}
+    \end{center}
+    \noindent
 <<AFFILIATIONS>>
-
-\begin{center} <<CORRESPONDING>>
-\end{center}
-\rule{\textwidth}{1.5pt}
-\begin{minipage}[t]{0.175\textwidth}
-  \hspace{0cm} \vspace{0cm}
-\end{minipage} \begin{minipage}[t]{0.8\textwidth}
-\large \textbf{ABSTRACT}\end{minipage} \\[-6pt]
-\rule{\textwidth}{1.5pt} \\
-\begin{minipage}[t]{0.175\textwidth}
-  \vspace{1cm} Received \\ <<RECEIVED>> \\[0.5cm] Accepted \\ <<ACCEPTED>> \\[0.5cm] Published \\ <<PUBLISHED>> \\[0.25cm]
-\end{minipage} \colorbox{colorabs}{\begin{minipage}[t]{0.81\textwidth}
-  \large{<<ABSTRACT>>
-  \\[2pt]
-  \normalsize \textbf{Keywords:} <<KEYWORDS>>
-  }
-\end{minipage}}
-\\[-10pt]
+    \begin{center} <<CORRESPONDING>>
+    \end{center}
+    \rule{\textwidth}{1.5pt}
+    \begin{minipage}[t]{0.175\textwidth}
+       \hspace{0cm} \vspace{0cm}
+    \end{minipage} \begin{minipage}[t]{0.8\textwidth}
+    \large \textbf{ABSTRACT}\end{minipage} \\[-6pt]
+    \rule{\textwidth}{1.5pt} \\
+    \begin{minipage}[t]{0.175\textwidth}
+    \vspace{1cm} Received \\ <<RECEIVED>> \\[0.5cm] Accepted \\ <<ACCEPTED>> \\[0.5cm] Published \\ <<PUBLISHED>> \\[0.25cm]
+    \end{minipage} \colorbox{colorabs}{\begin{minipage}[t]{0.81\textwidth}
+                \large{<<ABSTRACT>>
+                \\[2pt]
+                \normalsize \textbf{Keywords:} <<KEYWORDS>>
+                }
+    \end{minipage}}
+ \\[-10pt] %Here ends the Abstract and Keyword, any text after here will be wirtten in Times New Roman
 
 \normalsize
-\noindent \rule{\textwidth}{0.75pt}
+   \noindent \rule{\textwidth}{0.75pt}
 <<BODY>>
 
 \end{document}
 """
+
+# İlk sayfa bitince dergi şablonundaki gibi sütunlar kapatılır, normal sayfa düzenine geçilir
+FIRST_PAGE_BREAK = ("\\end{multicols}\n\\pagebreak\n"
+                    "\\newgeometry{top=0.5in, bottom=0.75in, right=0.75in, left=0.75in, headheight=0.25in, "
+                    "includehead}\n\\begin{multicols}{2}\n")
+PARA_MARK = re.compile(r"\\sjuoz[ps]\{(\d+)\}")   # p: paragraf sonu, s: paragraf içinde cümle sonu
 
 FIGDIR = "figures"  # resimlerin konduğu alt klasör
 LONG_TABLE_ROWS = 34  # bundan uzun tablolar sayfalara bölünür (xltabular)
@@ -248,13 +225,13 @@ def build_tex(art, writer, opts):
         if marks:
             s += r" \textsuperscript{%s}" % ",".join(marks)
         if au.get("orcid"):
-            s += r"\orcidlink{%s}" % url_escape(au["orcid"])
+            s += r"\href{%s}{\includegraphics[width=9pt]{orcid.png}}" % url_escape(au["orcid"])
         au_tex.append(s)
     if len(au_tex) > 2:
         authors = ", ".join(au_tex[:-1]) + ", and " + au_tex[-1]
     else:
         authors = " and ".join(au_tex)
-    affs = "\n".join(r"\large \textsuperscript{%d}%s\\" % (k + 1, tex_escape(a))
+    affs = "\n".join(r"    \large \textsuperscript{%d}%s\\" % (k + 1, tex_escape(a))
                      for k, a in enumerate(art.affiliations))
     corr = r"\textsuperscript{*}\textit{Corresponding author, E-mail:}"
     if art.corr_email:
@@ -313,3 +290,60 @@ def build_tex(art, writer, opts):
     for k, v in rep.items():
         tex = tex.replace("<<%s>>" % k, v)
     return tex
+
+
+def _plain_len(tex):
+    """LaTeX parçasının yaklaşık görünen metin uzunluğu (ilk sayfa tahmini için)."""
+    t = re.sub(r"\\(hyperlink|hypertarget)\{[^}]*\}", "", tex)
+    t = re.sub(r"\\[A-Za-z]+\*?(\[[^\]]*\])?", "", t)
+    return len(re.sub(r"[{}$\s]+", " ", t).strip())
+
+
+def estimate_first_page_paragraph(tex, abstract_chars, n_affil):
+    """Derlenmeden ilk sayfaya sığan son paragrafın işareti (kaba tahmin)."""
+    # ilk sayfa gövde alanı ~8.3 in; ön kısım: başlık/yazarlar/kurumlar + özet kutusu
+    front_pt = 150 + 12 * n_affil + (abstract_chars / 100.0) * 10.5 + 40
+    lines = max(0.0, (8.3 * 72 - front_pt) / 9.5) * 2      # iki sütun
+    budget = lines * 58 * 0.9                               # sütun satırı ~58 karakter
+    body = tex.split("\\begin{multicols}{2}", 1)[-1]
+    used, chosen, pos = 0.0, None, 0
+    for mt in PARA_MARK.finditer(body):
+        chunk = body[pos:mt.start()]
+        used += _plain_len(chunk) + 120 * len(re.findall(r"\\(sub)*section\*?\{", chunk))
+        if re.search(r"\\(end\{multicols\}|includegraphics|begin\{tabular)", chunk):
+            break                                           # tahmin şekil/tablo içeremez
+        if used > budget:
+            break
+        chosen = mt.group(1)
+        pos = mt.end()
+    return chosen
+
+
+def first_pass_tex(tex):
+    """Deneme derlemesi: her paragraf işareti bulunduğu sayfayı .aux'a yazar."""
+    return tex.replace("\\begin{document}", "\\newcommand{\\sjuozp}[1]{\\label{sjuozp#1}}\n"
+                       "\\newcommand{\\sjuozs}[1]{\\label{sjuozp#1}}\n\\begin{document}", 1)
+
+
+def pages_from_aux(aux_text):
+    """{işaret: sayfa} (hyperref'li \\newlabel biçimi)."""
+    out = {}
+    for mt in re.finditer(r"\\newlabel\{sjuozp(\d+)\}\{\{[^}]*\}\{([^}]*)\}", aux_text):
+        out[mt.group(1)] = mt.group(2)
+    return out
+
+
+def place_first_page_break(tex, chosen):
+    """İşaretleri siler; ilk sayfada biten son paragraftan sonra dergi şablonundaki gibi
+    "\\end{multicols} \\pagebreak \\newgeometry{…} \\begin{multicols}{2}" koyar. Hiçbir paragraf ilk
+    sayfaya sığmıyorsa normal sayfa düzeni gövdenin başında açılır."""
+    if chosen == "":                     # her şey ilk sayfaya sığıyor
+        return PARA_MARK.sub("", tex)
+    if chosen is None:
+        tex = PARA_MARK.sub("", tex)
+        return tex.replace("\\begin{multicols}{2}", "\\pagebreak\n" + FIRST_PAGE_BREAK.split("\\pagebreak\n", 1)[1], 1)
+    mid = re.search(r"\\sjuozs\{%s\}" % chosen, tex) is not None   # paragrafın ortası: devamı girintisiz
+    tex = re.sub(r"\\sjuoz[ps]\{%s\}" % chosen,
+                 lambda m: "\n" + FIRST_PAGE_BREAK.rstrip("\n") + ("\n\\noindent" if mid else ""), tex, count=1)
+    tex = PARA_MARK.sub("", tex)
+    return re.sub(r"\\begin\{multicols\}\{2\}\s*\\end\{multicols\}\n?", "", tex)   # boş kalan sütun bloğu

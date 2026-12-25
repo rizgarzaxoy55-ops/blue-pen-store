@@ -152,7 +152,8 @@ def _blocks(s):
 
 def pandoc_latex(body):
     """Yazıcının gövde LaTeX'ini pandoc'un okuyabileceği sade LaTeX'e çevirir."""
-    s = body
+    s = re.sub(r"\\sjuoz[ps]\{\d+\}", "", body)            # ilk sayfa işaretleri
+    s = s.replace("\\hspace*{\\parindent} ", "")             # Word'de girinti biçemle verilir
     fig_n = tab_n = eq_n = sec_n = 0
     fig_label, tab_label = "Figure", "Table"
 

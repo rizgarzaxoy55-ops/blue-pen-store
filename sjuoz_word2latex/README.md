@@ -163,7 +163,7 @@ Kontrol raporu PDF'ten okunduğunu her zaman belirtir; sonucu PDF'le karşılaş
 
 ```
 1993/
-├── 1993.tex                  ← SJUOZ şablonu; resimleri figures/… yoluyla çağırır
+├── 1993.tex                  ← derginin kendi LaTeX şablonunun iskeletinde (aşağıya bakın); resimler figures/…
 ├── 1993.pdf                  ← xelatex iki kez çalıştırılır
 ├── 1993.docx                 ← aynı makalenin dergi biçiminde Word sürümü (aşağıya bakın)
 ├── figures/                  ← Word'deki bütün resimler ve grafikler (Figure1.png, Figure6a.png …)
@@ -175,6 +175,21 @@ Kontrol raporu PDF'ten okunduğunu her zaman belirtir; sonucu PDF'le karşılaş
 └── 1993_atif.bib             ← bu makaleye atıf için BibTeX
 1993_latex.zip                ← .tex + figures/ + logolar + PDF (Overleaf'e doğrudan yüklenir)
 ```
+
+### LaTeX dosyasının iskeleti
+
+`.tex`, dergi editörlerinin kullandığı şablonla aynı yapıdadır (1822, 1947, 1958 numaralı
+makalelerin kaynakları örnek alındı): aynı paket listesi ve yazı tipleri; `fancyhdr` ile üst/alt
+bilgi (DOI ve `SJUOZ|VOL14|OCT 2026|P571-580` doğrudan yazılı; son sayfa PDF derlendikten sonra
+sayı olarak yazılır); ilk sayfa bilgi kutusu `firstpage` stilinin altlığında; belge
+`\newgeometry{… bottom=1.95in …}` ile başlar ve ilk sayfanın bittiği yerde
+`\end{multicols} \pagebreak \newgeometry{…} \begin{multicols}{2}` gelir. Bu yer elle seçilmez:
+program bir deneme derlemesiyle ilk sayfada biten son paragrafı (uzun paragrafta son cümleyi)
+bulur; xelatex yoksa metin uzunluğundan tahmin eder. Başlıktan sonraki ilk paragraf
+`\hspace*{\parindent}` ile başlar; tablolar `minipage{\columnwidth}` + `\captionof{table}` +
+`\vspace{-10pt}` + `\small` kalıbındadır; kaynakça `\section{REFERENCES}` altında `list`
+ortamıyla (8 pt aralık) yazılır. Atıflar ve "Figure 2" gibi göndermeler tıklanabilir bağlantıdır;
+örneklerdeki gibi düz metin istenirse `--no-links`.
 
 ### Dergi biçiminde Word sürümü (`1993.docx`)
 

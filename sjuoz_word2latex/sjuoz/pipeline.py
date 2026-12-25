@@ -134,6 +134,41 @@ def run_xelatex(exe, tex_name, outdir, passes=2):
     return True
 
 
+PARA_MARK_RE = re.compile(r"\\sjuoz[ps]\{\d+\}")
+
+
+def split_first_page(tex, tex_path, outdir, art, opts):
+    """İlk sayfanın bittiği paragrafı bulur ve dergi şablonundaki sütun/sayfa düzeni geçişini oraya koyar.
+    xelatex varsa bir deneme derlemesiyle (paragraf işaretlerinin sayfaları .aux'tan okunur), yoksa
+    metin uzunluğundan tahminle."""
+    from .template import (estimate_first_page_paragraph, first_pass_tex, pages_from_aux,
+                           place_first_page_break)
+    exe = shutil.which("xelatex") if opts.compile else None
+    chosen = None
+    if exe and PARA_MARK_RE.search(tex):
+        with open(tex_path, "w", encoding="utf-8") as f:
+            f.write(first_pass_tex(tex))
+        aux = os.path.splitext(tex_path)[0] + ".aux"
+        if os.path.isfile(aux):
+            os.remove(aux)
+        if run_xelatex(exe, os.path.basename(tex_path), outdir, passes=1) and os.path.isfile(aux):
+            with open(aux, encoding="utf-8", errors="replace") as f:
+                aux_text = f.read()
+            pages = pages_from_aux(aux_text)
+            first = str(opts.first_page or 1)
+            last = re.search(r"\\newlabel\{LastPage\}\{\{[^}]*\}\{([^}]*)\}", aux_text)
+            if last and last.group(1) == first:
+                return place_first_page_break(tex, "")   # makale tek sayfa: geçiş gerekmez
+            on_first = [int(k) for k, v in pages.items() if v == first]
+            chosen = str(max(on_first)) if on_first else None
+            if not pages:
+                chosen = estimate_first_page_paragraph(tex, sum(len(a) for a in art.abstract_plain),
+                                                       len(art.affiliations))
+    else:
+        chosen = estimate_first_page_paragraph(tex, sum(len(a) for a in art.abstract_plain), len(art.affiliations))
+    return place_first_page_break(tex, chosen)
+
+
 def convert(opts):
     """Dönüşümü yapar. Sonuçları (dosya yolları, sayımlar, rapor) sözlük olarak döndürür."""
     del WARNINGS[:]
@@ -196,6 +231,7 @@ def convert(opts):
     tex = build_tex(art, writer, opts)
 
     tex_path = os.path.join(outdir, opts.tex_name or "%s.tex" % opts.article_id)
+    tex = split_first_page(tex, tex_path, outdir, art, opts)
     with open(tex_path, "w", encoding="utf-8") as f:
         f.write(tex)
 
@@ -248,6 +284,12 @@ def convert(opts):
                      " tekrar deneyin ya da zip'i Overleaf'e yükleyin." % (XELATEX_TIMEOUT // 60))
             elif compiled and not log_info["errors"]:
                 print("PDF üretildi: %s" % pdf_path)
+            if compiled and log_info.get("pages") and opts.first_page and not opts.last_page \
+                    and r"\pageref*{LastPage}" in tex:
+                # dergi şablonundaki gibi sayfa aralığı .tex'e sayı olarak yazılır ("P571-580")
+                tex = tex.replace(r"\pageref*{LastPage}", str(opts.first_page + log_info["pages"] - 1))
+                with open(tex_path, "w", encoding="utf-8") as f:
+                    f.write(tex)
             else:
                 warn("xelatex hata verdi; ayrıntılar: %s" % (stem + ".log"))
     else:

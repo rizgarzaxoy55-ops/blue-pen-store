@@ -32,6 +32,8 @@ class Writer:
         self.raw_captions = any(isinstance(b, Para) and PAREN_LABEL.match(b.text())
                                 and b.text().strip()[:1] in "Ff" for b in art.body)
         self.out = []
+        self.after_heading = False  # dergi şablonu: başlıktan sonraki ilk paragraf "\hspace*{\parindent}" ile başlar
+        self.para_no = 0            # sütun içi paragraf işaretleri (ilk sayfa sonunu bulmak için, bkz. template)
         self.fig_count = 0
         self.caption_sub = {}      # başlık -> parça harfi ("Figure 1-A" -> "A")
         self.sub_targets = set()   # bağlanabilir parça şekiller: "1-A", "1-B"
@@ -380,20 +382,22 @@ class Writer:
             self.emit(r"\par\vspace{6pt}")
             self.emit()
             return
+        # dergi şablonundaki tablo kalıbı
         self.emit(r"\noindent")
-        self.emit(r"\begin{minipage}{\linewidth}")
-        self.emit(r"\centering")
-        self.emit(r"\hypertarget{tab:%d}{}" % self.tab_count)
+        self.emit(r"\begin{minipage}{%s}" % (r"\linewidth" if self.in_landscape else r"\columnwidth"))
+        self.emit(r" \centering")
+        self.emit(r" \hypertarget{tab:%d}{}" % self.tab_count)
         if caption:
             self.label_setup(caption, "table")
-            self.emit(r"\captionof{table}{%s}" % caption)
-        self.emit(r"\vspace{-6pt}")
-        self.emit(size)
-        self.emit(r"\begin{tabularx}{\linewidth}{%s}" % colspec)
-        self.emit(r"\toprule")
-        self.emit("\n".join(lines))
-        self.emit(r"\bottomrule")
-        self.emit(r"\end{tabularx}")
+            self.emit(r" \captionof{table}{%s}" % caption)
+        self.emit(r" \vspace{-10pt}")
+        self.emit()
+        self.emit(" " + size)
+        self.emit(r" \begin{tabularx}{%s}{%s}" % (r"\linewidth" if self.in_landscape else r"\columnwidth", colspec))
+        self.emit(r"  \toprule")
+        self.emit("\n".join("  " + ln for ln in lines))
+        self.emit(r"  \bottomrule")
+        self.emit(r" \end{tabularx}")
         self.emit(r"\end{minipage}")
         self.emit(r"\par\vspace{6pt}")
         self.emit()
@@ -646,12 +650,44 @@ class Writer:
             s = render_tokens(p.tokens)
             if self.section and re.search(r"contribution", self.section):
                 s = self.abbreviate_names(s)
+            if self.after_heading:
+                s = r"\hspace*{\parindent} " + s
+                self.after_heading = False
+            if self.in_multicol and self.para_no < 400:
+                if self.para_no < 120:      # ilk sayfa sınırı bir cümle sonuna da düşebilir
+                    s = self.sentence_marks(s)
+                self.para_no += 1
+                s += r"\sjuozp{%d}" % self.para_no
             self.emit(s)
             self.emit()
         self.flush_images()
         self.flush_orphan_table_caption()
         self.flush_orphan_figure_caption()
         self.close_list()
+
+    def sentence_marks(self, s):
+        """Paragraf içindeki cümle sonlarına (parantez/komut dışında) \\sjuozs{n} işareti koyar."""
+        out, depth, math, i = [], 0, False, 0
+        while i < len(s):
+            c = s[i]
+            if c == "\\":
+                out.append(s[i:i + 2])
+                i += 2
+                continue
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            elif c == "$":
+                math = not math
+            out.append(c)
+            if (c == "." and depth == 0 and not math and i + 2 < len(s) and s[i + 1] == " "
+                    and s[i + 2].isupper() and i > 0 and (s[i - 1].isalnum() or s[i - 1] in ")]")
+                    and len(s[i - 4:i].strip()) >= 3):
+                self.para_no += 1
+                out.append(r"\sjuozs{%d}" % self.para_no)
+            i += 1
+        return "".join(out)
 
     def handle_heading(self, p, txt):
         level = p.heading_level()
@@ -689,6 +725,7 @@ class Writer:
             self.emit(r"\subsection%s{%s}" % ("" if numbered else "*", tex_escape(clean)))
         else:
             self.emit(r"\subsubsection%s{%s}" % ("" if numbered else "*", tex_escape(clean)))
+        self.after_heading = True
         return True
 
     def abbreviate_names(self, s):
@@ -702,12 +739,12 @@ class Writer:
             return
         self.open_cols()
         self.close_list()
-        self.emit(r"\section*{REFERENCES}")
+        self.emit(r"\section{REFERENCES}")
         self.emit(r"\begin{list}{}{")
         self.emit(r"    \setlength{\leftmargin}{1.5em}")
         self.emit(r"    \setlength{\itemindent}{-1.5em}")
         self.emit(r"    \setlength{\parsep}{0pt}")
-        self.emit(r"    \setlength{\itemsep}{6pt}")
+        self.emit(r"    \setlength{\itemsep}{8pt}")
         self.emit(r"}")
         for k, p in enumerate(self.art.references):
             s = r"\hypertarget{ref:%d}{}" % (k + 1) + render_tokens(apa_authors(p.tokens), ref_mode=True)

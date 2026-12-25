@@ -1,51 +1,39 @@
-% !TEX program = xelatex
 %!TEX TS-program = xelatex
-% Bu dosya sjuoz_word2latex.py tarafından otomatik üretildi.
+% !TEX program = xelatex
 \documentclass[9pt]{extarticle}
 \usepackage{multicol}
-\raggedcolumns  % sütun boyu doldurulmaz: başlık ve paragraf aralarında büyük boşluk açılmaz
-\usepackage[top=0.5in, bottom=0.75in, right=0.75in, left=0.75in, headheight=0.25in, includehead]{geometry}
+\usepackage[top=0.5in, bottom=0.5in, right=0.75in, left=0.75in, headheight=0.25in, includehead]{geometry}
+\usepackage[colorlinks=true, urlcolor=blue]{hyperref}
+\usepackage{xurl}
 \usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage{tabularx}
+\usepackage{nameref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black
+}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{graphicx}
-% Denklem sütuna sığmazsa: önce 2, sonra 3 satıra bölünmüş biçimi; o da sığmazsa küçültülür
-\newsavebox{\sjuozeqbox}
-\newlength{\sjuozeqmax}
-\newcommand{\sjuozeqset}{\setlength{\sjuozeqmax}{\linewidth}\addtolength{\sjuozeqmax}{-2.5em}}
-\newcommand{\sjuozeqput}{\ifdim\wd\sjuozeqbox>\sjuozeqmax
-  \typeout{SJUOZ-EQ-SCALED: \theequation; \the\sjuozeqmax; \the\wd\sjuozeqbox}% kontrol raporu için
-  \resizebox{\sjuozeqmax}{!}{\usebox{\sjuozeqbox}}\else\usebox{\sjuozeqbox}\fi}
-\newcommand{\sjuozfit}[3]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}%
-  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #2$}\fi
-  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #3$}\fi\sjuozeqput}
-\newcommand{\sjuozfitone}[1]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}\sjuozeqput}
+\usepackage{url}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\centering}{\thesection.}{1.0em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\large\bfseries}{\thesubsubsection.}{0.5em}{}
+\usepackage{qrcode}
 \usepackage{xcolor}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{xltabular}
-\usepackage{pdflscape}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{qrcode}
-\usepackage{xurl}
+\usepackage{array}
+\usepackage{xltabular}
+\usepackage{pdflscape}
 \usepackage{lastpage}
-\usepackage{indentfirst}
-\usepackage{eso-pic}
-\usepackage{tikz}
-\usepackage[colorlinks=true, urlcolor=blue, linkcolor=black, citecolor=black]{hyperref}
-
-\titleformat{\section}{\large\bfseries\centering}{\thesection.}{1.0em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
-\titleformat{\subsubsection}{\large\bfseries}{\thesubsubsection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{8pt}{6pt}
-\titlespacing*{\subsection}{0pt}{8pt}{4pt}
-\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
-
+\raggedcolumns
 \newcommand{\titlesize}{\fontsize{12}{10}}
 \renewcommand{\normalsize}{\fontsize{9pt}{9pt}\selectfont}
 \renewcommand{\large}{\fontsize{10pt}{10pt}\selectfont}
@@ -56,140 +44,125 @@
 \captionsetup[sub]{labelformat=parens, labelfont=bf, font=small, justification=centering}
 \definecolor{sjuozblue}{HTML}{C1D1EB}
 \definecolor{colorabs}{HTML}{E2EAF4}
-
-% Yazı tipleri: Times New Roman / Garamond yoksa benzerleri kullanılır
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
-  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
-    \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{}}}
-\IfFontExistsTF{Garamond}{\newfontfamily{\garamond}{Garamond}}{%
-  \IfFontExistsTF{EB Garamond}{\newfontfamily{\garamond}{EB Garamond}}{\newcommand{\garamond}{\rmfamily}}}
-
-\newcommand{\sjuozdoi}{https://doi.org/10.25271/sjuoz.2026.14.4.1993}
-% İlk sayfadaki bilgi kutusunun sayfa altından yüksekliği ve metin için ayrılan boşluk
-\newcommand{\firstfooterbottom}{0.4in}
-\newcommand{\firstpagereserve}{1.4in}
-% Sadece ilk sayfada metin alanını kısalt; ilk sayfa basıldıktan sonra eski haline döndür
-\makeatletter
-\newlength{\sjuozfulltextheight}
-\AtBeginDocument{%
-  \setlength{\sjuozfulltextheight}{\textheight}%
-  \global\advance\textheight by -\firstpagereserve
-  \global\@colht\textheight \global\@colroom\textheight \global\vsize\textheight
-  \AddToHookNext{shipout/after}{\global\textheight\sjuozfulltextheight}}
-\makeatother
-
-% Başlık ve altlık (header/footer)
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\IfFontExistsTF{Garamond}{\newfontfamily{\garamond}{Garamond}}{\IfFontExistsTF{EB Garamond}{\newfontfamily{\garamond}{EB Garamond}}{\newcommand{\garamond}{\rmfamily}}}
+% Denklem sütuna sığmazsa: önce 2, sonra 3 satıra bölünmüş biçimi; o da sığmazsa küçültülür
+\newsavebox{\sjuozeqbox}
+\newlength{\sjuozeqmax}
+\newcommand{\sjuozeqset}{\setlength{\sjuozeqmax}{\linewidth}\addtolength{\sjuozeqmax}{-2.5em}}
+\newcommand{\sjuozeqput}{\ifdim\wd\sjuozeqbox>\sjuozeqmax
+  \typeout{SJUOZ-EQ-SCALED: \theequation; \the\sjuozeqmax; \the\wd\sjuozeqbox}%
+  \resizebox{\sjuozeqmax}{!}{\usebox{\sjuozeqbox}}\else\usebox{\sjuozeqbox}\fi}
+\newcommand{\sjuozfit}[3]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}%
+  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #2$}\fi
+  \ifdim\wd\sjuozeqbox>\sjuozeqmax\sbox{\sjuozeqbox}{$\displaystyle #3$}\fi\sjuozeqput}
+\newcommand{\sjuozfitone}[1]{\sjuozeqset\sbox{\sjuozeqbox}{$\displaystyle #1$}\sjuozeqput}
+\usepackage{fancyhdr}
+% The following is the header and footer for the document
 \pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\lhead{\large \textit{Safi \textit{et al.}}}
-\rhead{\small{\garamond{\textbf{SJUOZ|VOL14|OCT 2026|P571-\pageref*{LastPage}}}}}
-\lfoot{\raisebox{8pt}{\textit{DOI:}\href{\sjuozdoi}{\textit{\small{\sjuozdoi}}}}}
-\cfoot{\raisebox{8pt}{\thepage}}
+        \fancyhf{}
+        \renewcommand{\headrulewidth}{0pt} %removes the lines at the header
+        \lhead{\large \textit{Safi \textit{et al.}}} \rhead{\small{\garamond{\textbf{SJUOZ|VOL14|OCT 2026|P571-576}}}}
+        \lfoot{\raisebox{8pt}{\textit{DOI:}\href{https://doi.org/10.25271/sjuoz.2026.14.4.1993}{\textit{\small{https://doi.org/10.25271/sjuoz.2026.14.4.1993}}}}} \cfoot{\raisebox{8pt}{\thepage}}
+        \fancypagestyle{firstpage}{
+        \pagestyle{fancy}
+        \fancyhf{}
+        \renewcommand{\headrulewidth}{0pt}
+        \rhead{  \includegraphics[width=1.04in]{SJUOZ.png}}
+        \lhead{\colorbox{sjuozblue}{
+            \begin{minipage}[b]{0.83\textwidth}
+                \vspace{0.15cm}
+                \hspace{-3pt}\ \normalsize \noindent \garamond{Science Journal of University of Zakho}\\
+                \normalsize \textit{\garamond{DOI: https://doi.org/10.25271/sjuoz.2026.14.4.1993}}
+                \vspace{0.2cm}
+            \end{minipage}
+    } }
+   \cfoot{\raisebox{1in}{\begin{minipage}[t]{\textwidth}
+                \rule{\textwidth}{1.5pt} \\[0.15cm]
+                 \begin{minipage}[t]{0.2\textwidth}\hspace{1pt} \small Access this article online \\
+                    \vspace{0.1cm}
+                    {\hypersetup{urlcolor=black} %enviroment to force black QR
+                     \qrcode[height=2.6162cm]{https://sjuoz.uoz.edu.krd/index.php/sjuoz/article/view/1993}
+                    }
+                \end{minipage}\begin{minipage}[t]{0.4\textwidth}
+                    \small DOI:\href{https://doi.org/10.25271/sjuoz.2026.14.4.1993}{https://doi.org/10.25271/sjuoz.2026.14.4.1993} \\ \\[0.5cm]
+                Printed ISSN 2663-628X; \\
+                Electronic ISSN 2663-6298
+            \end{minipage}\begin{minipage}[t]{0.4\textwidth}\small \textbf{Science Journal of University of Zakho} \\
+                \textbf{Vol. 14, No. 04, pp. 571-576, October-2026} \\[0.5cm]
+                This is an open access article under a CC BY-NC-SA 4.0 license \\
+                (\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{https://creativecommons.org/licenses/by-nc-sa/4.0/})
 
-\fancypagestyle{firstpage}{%
-  \fancyhf{}
-  \renewcommand{\headrulewidth}{0pt}
-  \rhead{\IfFileExists{SJUOZ.png}{\includegraphics[width=1.04in]{SJUOZ.png}}{\textbf{SJUOZ}}}
-  \lhead{\colorbox{sjuozblue}{%
-      \begin{minipage}[b]{0.83\textwidth}
-        \vspace{0.15cm}
-        \hspace{-3pt}\ \normalsize \noindent \garamond{Science Journal of University of Zakho}\\
-        \normalsize \textit{\garamond{DOI: \sjuozdoi}}
-        \vspace{0.2cm}
-      \end{minipage}}}
-}
-
-% İlk sayfanın altındaki bilgi kutusu (sayfaya mutlak konumla yerleştirilir)
-\newcommand{\sjuozfirstfooter}{%
-  \begin{minipage}[b]{\textwidth}
-      \rule{\textwidth}{1.5pt} \\[0.15cm]
-      \begin{minipage}[t]{0.2\textwidth}\hspace{1pt} \small Access this article online \\
-        \vspace{0.1cm}
-        {\hypersetup{urlcolor=black}\qrcode[height=2.6162cm]{https://sjuoz.uoz.edu.krd/index.php/sjuoz/article/view/1993}}
-      \end{minipage}\begin{minipage}[t]{0.4\textwidth}
-        \small DOI:\href{\sjuozdoi}{\sjuozdoi} \\ \\[0.5cm]
-        Printed ISSN 2663-628X; \\
-        Electronic ISSN 2663-6298
-      \end{minipage}\begin{minipage}[t]{0.4\textwidth}\small \textbf{Science Journal of University of Zakho} \\
-        \textbf{Vol. 14, No. 04, pp. 571-\pageref*{LastPage}, October-2026} \\[0.5cm]
-        This is an open access article under a CC BY-NC-SA 4.0 license \\
-        (\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{https://creativecommons.org/licenses/by-nc-sa/4.0/})
-      \end{minipage} \\[0.15cm]
-      \rule{\textwidth}{1.5pt} \\[0.15cm]
-      \centering \normalsize \thepage
-  \end{minipage}}
-
-% ORCID simgesi: orcid.png varsa o, yoksa çizilmiş yeşil "iD" simgesi
-\definecolor{orcidgreen}{HTML}{A6CE39}
-\newcommand{\orcidicon}{\IfFileExists{orcid.png}{\includegraphics[width=9pt]{orcid.png}}{%
-  \tikz[baseline=-0.7ex]{\fill[orcidgreen] (0,0) circle (4.5pt);
-  \node[text=white, font=\fontsize{4.5pt}{4.5pt}\selectfont\bfseries, inner sep=0pt] at (0,0) {iD};}}}
-\newcommand{\orcidlink}[1]{\href{#1}{\orcidicon}}
+            \end{minipage} \\[0.15cm]
+            \rule{\textwidth}{1.5pt} \\[0.15cm]
+            \centering \normalsize \thepage
+        \end{minipage}}}
+    } %The header and footer for first page  ends here
 
 \begin{document}
+\newgeometry{top=0.5in, left=0.75in, right=0.75in, bottom=1.95in, headheight=0.25in, includehead}
 \setcounter{page}{571}
 \thispagestyle{firstpage}
-\AddToShipoutPictureFG*{\put(\LenToUnit{0.75in},\LenToUnit{\firstfooterbottom}){\sjuozfirstfooter}}
 
-\noindent \large \textbf{Original Article} \\[-5pt]
-\begin{center} \titlesize \textbf{PERFORMANCE ENHANCEMENT FOR MOUTH DETECTION TIME BASED ON MODIFIED VIOLA-JONES ALGORITHM} \end{center}
-\begin{center} \large \textbf{Mohammed E. Safi \textsuperscript{1,*}\orcidlink{https://orcid.org/0000-0003-4267-1702}, Eyad I. Abbas \textsuperscript{1}\orcidlink{https://orcid.org/0000-0002-5087-4713}, and Alaa H. Ali \textsuperscript{2}\orcidlink{https://orcid.org/0000-0002-6982-4994}}
-\end{center}
-\noindent
-\large \textsuperscript{1}College of Electrical Engineering, University of Technology- Iraq, Baghdad, Iraq.\\
-\large \textsuperscript{2}Department of Medical Instrumentation Techniques Engineering, Al-Mustaqbal University, 51001, Babylon, Iraq.\\
-
-\begin{center} \textsuperscript{*}\textit{Corresponding author, E-mail:}\href{mailto:mohammed.e.safi@uotechnology.edu.iq}{mohammed.e.safi@uotechnology.edu.iq} (Tel: +964-7901848481)
-\end{center}
-\rule{\textwidth}{1.5pt}
-\begin{minipage}[t]{0.175\textwidth}
-  \hspace{0cm} \vspace{0cm}
-\end{minipage} \begin{minipage}[t]{0.8\textwidth}
-\large \textbf{ABSTRACT}\end{minipage} \\[-6pt]
-\rule{\textwidth}{1.5pt} \\
-\begin{minipage}[t]{0.175\textwidth}
-  \vspace{1cm} Received \\ xxx \\[0.5cm] Accepted \\ xxx \\[0.5cm] Published \\ xxx \\[0.25cm]
-\end{minipage} \colorbox{colorabs}{\begin{minipage}[t]{0.81\textwidth}
-  \large{Mouth detection is an important issue in visual speech recognition. The de facto algorithm used to achieve this is the Viola-Jones algorithm. Nevertheless, time enhancement for the auto-detection of this algorithm is required. Therefore, the goal of this research is to propose a modified approach based on the Viola-Jones algorithm to enhance the detection time. The main contribution of the proposed algorithm is limiting the auto-valuing for the threshold of the Viola-Jones algorithm and enhancing the time by configuring the maximum step for the adaptive threshold value. The UOTletters database was used in the experiments of this research with 30 speakers pronouncing English letters with overall frames of 28164. The experiment results have shown that the average detection time for the proposed method was 0.585 sec, compared with the baseline method's 2.097 sec. As a result, the proposed approach enhanced the mouth detection time with respect to the baseline algorithm (358.46\%). Consequently, the proposed algorithm is a good solution for real-time visual speech recognition regarding the detection time enhancement.
-  \\[2pt]
-  \normalsize \textbf{Keywords:} Mouth detection; Viola-Jones algorithm; adaptive threshold value.
-  }
-\end{minipage}}
-\\[-10pt]
+    \noindent \large \textbf{Original Article} \\[-5pt]
+    \noindent \begin{center} \titlesize \textbf{PERFORMANCE ENHANCEMENT FOR MOUTH DETECTION TIME BASED ON MODIFIED VIOLA-JONES ALGORITHM} \end{center}
+    \noindent \begin{center} \large \textbf{Mohammed E. Safi \textsuperscript{1,*}\href{https://orcid.org/0000-0003-4267-1702}{\includegraphics[width=9pt]{orcid.png}}, Eyad I. Abbas \textsuperscript{1}\href{https://orcid.org/0000-0002-5087-4713}{\includegraphics[width=9pt]{orcid.png}}, and Alaa H. Ali \textsuperscript{2}\href{https://orcid.org/0000-0002-6982-4994}{\includegraphics[width=9pt]{orcid.png}}}
+    \end{center}
+    \noindent
+    \large \textsuperscript{1}College of Electrical Engineering, University of Technology- Iraq, Baghdad, Iraq.\\
+    \large \textsuperscript{2}Department of Medical Instrumentation Techniques Engineering, Al-Mustaqbal University, 51001, Babylon, Iraq.\\
+    \begin{center} \textsuperscript{*}\textit{Corresponding author, E-mail:}\href{mailto:mohammed.e.safi@uotechnology.edu.iq}{mohammed.e.safi@uotechnology.edu.iq} (Tel: +964-7901848481)
+    \end{center}
+    \rule{\textwidth}{1.5pt}
+    \begin{minipage}[t]{0.175\textwidth}
+       \hspace{0cm} \vspace{0cm}
+    \end{minipage} \begin{minipage}[t]{0.8\textwidth}
+    \large \textbf{ABSTRACT}\end{minipage} \\[-6pt]
+    \rule{\textwidth}{1.5pt} \\
+    \begin{minipage}[t]{0.175\textwidth}
+    \vspace{1cm} Received \\ xxx \\[0.5cm] Accepted \\ xxx \\[0.5cm] Published \\ xxx \\[0.25cm]
+    \end{minipage} \colorbox{colorabs}{\begin{minipage}[t]{0.81\textwidth}
+                \large{Mouth detection is an important issue in visual speech recognition. The de facto algorithm used to achieve this is the Viola-Jones algorithm. Nevertheless, time enhancement for the auto-detection of this algorithm is required. Therefore, the goal of this research is to propose a modified approach based on the Viola-Jones algorithm to enhance the detection time. The main contribution of the proposed algorithm is limiting the auto-valuing for the threshold of the Viola-Jones algorithm and enhancing the time by configuring the maximum step for the adaptive threshold value. The UOTletters database was used in the experiments of this research with 30 speakers pronouncing English letters with overall frames of 28164. The experiment results have shown that the average detection time for the proposed method was 0.585 sec, compared with the baseline method's 2.097 sec. As a result, the proposed approach enhanced the mouth detection time with respect to the baseline algorithm (358.46\%). Consequently, the proposed algorithm is a good solution for real-time visual speech recognition regarding the detection time enhancement.
+                \\[2pt]
+                \normalsize \textbf{Keywords:} Mouth detection; Viola-Jones algorithm; adaptive threshold value.
+                }
+    \end{minipage}}
+ \\[-10pt] %Here ends the Abstract and Keyword, any text after here will be wirtten in Times New Roman
 
 \normalsize
-\noindent \rule{\textwidth}{0.75pt}
+   \noindent \rule{\textwidth}{0.75pt}
 \begin{multicols}{2}
 \section{INTRODUCTION}
-Machine learning is witnessing a rise in many applications in communications, enabling smarter resource allocation, enhanced signal processing, and more adaptive algorithms (\hyperlink{ref:14}{Radhi \textit{et al.}, 2022}). Speech recognition nowadays has become one of the most common features in many applications and devices (\hyperlink{ref:16}{Mohammed E. Safi \& Abbas, 2016}). Nevertheless, the challenge of enhancing accuracy in audio speech recognition is required (\hyperlink{ref:17}{Mohammed Ehsan Safi \& Abbas, 2022}). As a result, visual speech recognition was adopted to assist audio speech recognition. Visual speech recognition, basically in common algorithms, consists of three parts: Mouth detection, lips isolation, and finally classification (\hyperlink{ref:18}{Mohammed Ehsan Safi \& Abbas, 2023}). Mouth detection is a machine-learning process that is used to detect the human mouth and separate it from its surroundings (\hyperlink{ref:8}{Kaur \& Sharma, 2017}). Many approaches are used in this field, as shown in research (\hyperlink{ref:3}{Balasubramanian \textit{et al.}, 2009}; \hyperlink{ref:12}{Nguyen \textit{et al.}, 2006}; \hyperlink{ref:15}{Ryu \& Oh, 2001}), but the Viola-Jones algorithm became a de facto algorithm (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}; \hyperlink{ref:5}{Ibrahim \& Mulvaney, 2015}; \hyperlink{ref:20}{Viola \& Jones, 2001}). The Viola-Jones algorithm (VJA) is a machine-learning algorithm for detecting and analyzing Human face parts from images with high speed and accuracy (\hyperlink{ref:10}{Maghraby \textit{et al.}, 2014}). VJA in color images is converted to grayscale. Therefore, in Haar-like features, it's important to specify the threshold for it to configure edges. The thresholds in some pieces of research are static thresholds, such as (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}; \hyperlink{ref:19}{Setu \& Rahman, 2016}). In research (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}), the optimal threshold for mouth detection was studied. The experiment results of this study have shown that the maximum accuracy at the threshold value of 150, by accuracy of 73.07\% and 92.30\%, respectively. The database was selected at 5ft and 8ft distance respectively. In practical and real-time videos, not all frames have the same threshold due to differences in environments like illumination and skin color. As a result, auto-configuring to the optimal threshold was proposed by (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}). They suggested a modification for VJA by using a zero value as the initial for the threshold parameter. The auto-valuing threshold 938 face frames for 20 videos yields 5.665 sec. in mouth detection feature time with an accuracy of 99.49\%. In this paper, a modification Viola-Jones algorithm using an adaptive threshold for optimized algorithms (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}) and (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}), respectively, was proposed. The drawbacks of the previous works based on a fixed threshold value are problems related to moving objects and varying light and distance. The drawback of the baseline auto-valuing threshold is that it is time-consuming because the criteria determination is based on practical observation only and is not supported by analytical calculations.
+\hspace*{\parindent} Machine learning is witnessing a rise in many applications in communications, enabling smarter resource allocation, enhanced signal processing, and more adaptive algorithms (\hyperlink{ref:14}{Radhi \textit{et al.}, 2022}). Speech recognition nowadays has become one of the most common features in many applications and devices (\hyperlink{ref:16}{Mohammed E. Safi \& Abbas, 2016}). Nevertheless, the challenge of enhancing accuracy in audio speech recognition is required (\hyperlink{ref:17}{Mohammed Ehsan Safi \& Abbas, 2022}). As a result, visual speech recognition was adopted to assist audio speech recognition. Visual speech recognition, basically in common algorithms, consists of three parts: Mouth detection, lips isolation, and finally classification (\hyperlink{ref:18}{Mohammed Ehsan Safi \& Abbas, 2023}). Mouth detection is a machine-learning process that is used to detect the human mouth and separate it from its surroundings (\hyperlink{ref:8}{Kaur \& Sharma, 2017}). Many approaches are used in this field, as shown in research (\hyperlink{ref:3}{Balasubramanian \textit{et al.}, 2009}; \hyperlink{ref:12}{Nguyen \textit{et al.}, 2006}; \hyperlink{ref:15}{Ryu \& Oh, 2001}), but the Viola-Jones algorithm became a de facto algorithm (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}; \hyperlink{ref:5}{Ibrahim \& Mulvaney, 2015}; \hyperlink{ref:20}{Viola \& Jones, 2001}). The Viola-Jones algorithm (VJA) is a machine-learning algorithm for detecting and analyzing Human face parts from images with high speed and accuracy (\hyperlink{ref:10}{Maghraby \textit{et al.}, 2014}). VJA in color images is converted to grayscale. Therefore, in Haar-like features, it's important to specify the threshold for it to configure edges. The thresholds in some pieces of research are static thresholds, such as (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}; \hyperlink{ref:19}{Setu \& Rahman, 2016}). In research (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}), the optimal threshold for mouth detection was studied. The experiment results of this study have shown that the maximum accuracy at the threshold value of 150, by accuracy of 73.07\% and 92.30\%, respectively. The database was selected at 5ft and 8ft distance respectively. In practical and real-time videos, not all frames have the same threshold due to differences in environments like illumination and skin color. As a result, auto-configuring to the optimal threshold was proposed by (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}). They suggested a modification for VJA by using a zero value as the initial for the threshold parameter. The auto-valuing threshold 938 face frames for 20 videos yields 5.665 sec. in mouth detection feature time with an accuracy of 99.49\%. In this paper, a modification Viola-Jones algorithm using an adaptive threshold for optimized algorithms (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}) and (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}), respectively, was proposed. The drawbacks of the previous works based on a fixed threshold value are problems related to moving objects and varying light and distance. The drawback of the baseline auto-valuing threshold is that it is time-consuming because the criteria determination is based on practical observation only and is not supported by analytical calculations.
 
 The main contribution of the proposed algorithm is limiting the auto-valuing of the threshold of the Viola-Jones algorithm and reducing the time by configuring the maximum step for the adaptive threshold value. The selection of the search step was improved by analyzing the group of threshold values using polynomial curve fitting of the linear equation. Moreover, the direction of the adaptive threshold value step (increment or decrement) was determined based on experimental results and analytical determination. The experiment results were performed on the UOTletters database (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}), which consists of 30 speakers pronouncing English letters with overall frames of 28164.
-
 \end{multicols}
+\pagebreak
+\newgeometry{top=0.5in, bottom=0.75in, right=0.75in, left=0.75in, headheight=0.25in, includehead}
 \noindent
-\begin{minipage}{\linewidth}
-\centering
-\hypertarget{tab:1}{}
-\captionof{table}{Related works' drawbacks.}
-\vspace{-6pt}
-\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=0.78\hsize}X>{\raggedright\arraybackslash\hsize=0.93\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X>{\raggedright\arraybackslash\hsize=1.03\hsize}X@{}}
-\toprule
-\textbf{Reference} & \textbf{Algorithm} & \textbf{Threshold} & \textbf{Drawback} \\ \midrule
-(\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}; \hyperlink{ref:5}{Ibrahim \& Mulvaney, 2015}; \hyperlink{ref:20}{Viola \& Jones, 2001}) & Standard Viola \& Jones algorithm & Static, based on distance and light contrast & Misses detection with varying light and distance \\ \addlinespace[0.3em]
-(\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}) & Standard Viola \& Jones algorithm with a fixed threshold based on distance & The threshold value is 150 at 5 ft and 8 ft distances, respectively & Miss detection with varying light and distance more than 8 ft distances and less 5 ft. \\ \addlinespace[0.3em]
-(\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}) & Modified Viola \& Jones algorithm & Auto-valuing for Threshold starting from 1 to unlimited value & Cost of time and cause of error if no object detection. \\ \addlinespace[0.3em]
-(\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}) & Modified Viola \& Jones algorithm & Auto-valuing for Threshold starting from 1 to unlimited value maximum values of 150 at 3 ft to 8 ft of distance & Cost of time. \\ \addlinespace[0.3em]
-The proposed algorithm & The proposed Modified Viola \& Jones algorithm & Auto Valuing for Threshold starting from 150 to 1 at 3 ft to 8 ft of distance & Starting value for distance more than 8 ft. (Future works) \\
-\bottomrule
-\end{tabularx}
+\begin{minipage}{\columnwidth}
+ \centering
+ \hypertarget{tab:1}{}
+ \captionof{table}{Related works' drawbacks.}
+ \vspace{-10pt}
+
+ \small
+ \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash\hsize=0.78\hsize}X>{\raggedright\arraybackslash\hsize=0.93\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X>{\raggedright\arraybackslash\hsize=1.03\hsize}X@{}}
+  \toprule
+  \textbf{Reference} & \textbf{Algorithm} & \textbf{Threshold} & \textbf{Drawback} \\ \midrule
+  (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}; \hyperlink{ref:5}{Ibrahim \& Mulvaney, 2015}; \hyperlink{ref:20}{Viola \& Jones, 2001}) & Standard Viola \& Jones algorithm & Static, based on distance and light contrast & Misses detection with varying light and distance \\ \addlinespace[0.3em]
+  (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}) & Standard Viola \& Jones algorithm with a fixed threshold based on distance & The threshold value is 150 at 5 ft and 8 ft distances, respectively & Miss detection with varying light and distance more than 8 ft distances and less 5 ft. \\ \addlinespace[0.3em]
+  (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}) & Modified Viola \& Jones algorithm & Auto-valuing for Threshold starting from 1 to unlimited value & Cost of time and cause of error if no object detection. \\ \addlinespace[0.3em]
+  (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}) & Modified Viola \& Jones algorithm & Auto-valuing for Threshold starting from 1 to unlimited value maximum values of 150 at 3 ft to 8 ft of distance & Cost of time. \\ \addlinespace[0.3em]
+  The proposed algorithm & The proposed Modified Viola \& Jones algorithm & Auto Valuing for Threshold starting from 150 to 1 at 3 ft to 8 ft of distance & Starting value for distance more than 8 ft. (Future works) \\
+  \bottomrule
+ \end{tabularx}
 \end{minipage}
 \par\vspace{6pt}
 
 \begin{multicols}{2}
 \section{VIOLA-JONES ALGORITHM}
-VJA has many features, like dealing with different skin colors, the ability to detect even with eyeglasses, and the ability to recognize many faces in one image (\hyperlink{ref:21}{Zhang \& Zhang, 2010}). The algorithm is based on rectangular-shaped features called Haar-Like features (\hyperlink{ref:13}{Papageorgiou \textit{et al.}, 1998}). This feature distinguishes the boundaries of the faces from their surroundings in the frame. This technique is effective even for different face images with different ranges. The algorithm with features is faster than the algorithm that works on a pixel operation. As a result, employing characteristics of pictures is used more than pixel-based ones (\hyperlink{ref:2}{Wissam Hassan Ali, 2016}). \hyperlink{fig:1}{Figure 1} illustrates most shapes of rectangle features, which consist of a white pixel area and a black pixel area (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}). The concept of using Haar-like features is to follow the boundaries of objects by subtracting the white area from the black area:
+\hspace*{\parindent} VJA has many features, like dealing with different skin colors, the ability to detect even with eyeglasses, and the ability to recognize many faces in one image (\hyperlink{ref:21}{Zhang \& Zhang, 2010}). The algorithm is based on rectangular-shaped features called Haar-Like features (\hyperlink{ref:13}{Papageorgiou \textit{et al.}, 1998}). This feature distinguishes the boundaries of the faces from their surroundings in the frame. This technique is effective even for different face images with different ranges. The algorithm with features is faster than the algorithm that works on a pixel operation. As a result, employing characteristics of pictures is used more than pixel-based ones (\hyperlink{ref:2}{Wissam Hassan Ali, 2016}). \hyperlink{fig:1}{Figure 1} illustrates most shapes of rectangle features, which consist of a white pixel area and a black pixel area (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}). The concept of using Haar-like features is to follow the boundaries of objects by subtracting the white area from the black area:
 
 \hypertarget{eq:1}{}
 \begin{equation}
@@ -254,7 +227,7 @@ The final results of detection for the images that have multi-candidate detectio
 \par\vspace{6pt}
 
 \section{PROPOSED MOUTH DETECTION ALGORITHM}
-The proposed algorithm is inspired by the adaptive value of the algorithm proposed in (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}). Yet, the selection of the auto-valuing of the optimal threshold is the opposite way. Moreover, the proposed algorithm adopts a technique to maximize the search step.
+\hspace*{\parindent} The proposed algorithm is inspired by the adaptive value of the algorithm proposed in (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}). Yet, the selection of the auto-valuing of the optimal threshold is the opposite way. Moreover, the proposed algorithm adopts a technique to maximize the search step.
 
 \hyperlink{fig:5}{Figure 5} shows the proposed algorithm procedure; the starting point for the threshold is 150 instead of one initial value in the study (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019}), due to our observation in Section 4 that most values of the optimal threshold are in the upper limit. Moreover, the selection of the upper limit of the optimal threshold (150) is based on observations in the study (\hyperlink{ref:7}{Joshi \textit{et al.}, 2021}) and our practical experiments for the maximum value that the threshold values reached. In addition, another contribution of the proposed algorithm is to select the search step, which is set to 5. Consequently, the adaptive threshold value (TH) is decreased by (5) until reaching the ROI or reaching the last value (1):
 
@@ -272,7 +245,7 @@ The proposed algorithm is inspired by the adaptive value of the algorithm propos
 \par\vspace{6pt}
 
 \section{EXPERIMENTAL RESULTS}
-\hyperlink{fig:6}{Figure 6} shows sample images of faces and the detected mouth using the proposed algorithm for the UOTletters database. In this section, many experiments were done to ensure that the analytical results satisfy the practical results. Moreover, make an overall evaluation of the proposed algorithm with respect to the baseline algorithm for the thirty speakers pronouncing English letters, with overall frames 28164. \hyperlink{eq:5}{Equation (5)} is determined from the curve fitting for the threshold based on the detection results, in addition to the distribution of the detection results. As we can see in \hyperlink{fig:7}{Figure 7}, the sample values of the threshold for the letter A for thirty speakers are most of the values located in the upper area for the proposed range (1 to 150). Consequently, we proposed starting at 150 and then decreasing the threshold value to adopt the optimal value instead of the increment approach in the baseline algorithm. Moreover, the selection of the search step was improved by analyzing the group of threshold values using polynomial curve fitting of the linear equation:
+\hspace*{\parindent} \hyperlink{fig:6}{Figure 6} shows sample images of faces and the detected mouth using the proposed algorithm for the UOTletters database. In this section, many experiments were done to ensure that the analytical results satisfy the practical results. Moreover, make an overall evaluation of the proposed algorithm with respect to the baseline algorithm for the thirty speakers pronouncing English letters, with overall frames 28164. \hyperlink{eq:5}{Equation (5)} is determined from the curve fitting for the threshold based on the detection results, in addition to the distribution of the detection results. As we can see in \hyperlink{fig:7}{Figure 7}, the sample values of the threshold for the letter A for thirty speakers are most of the values located in the upper area for the proposed range (1 to 150). Consequently, we proposed starting at 150 and then decreasing the threshold value to adopt the optimal value instead of the increment approach in the baseline algorithm. Moreover, the selection of the search step was improved by analyzing the group of threshold values using polynomial curve fitting of the linear equation:
 
 \hypertarget{eq:6}{}
 \begin{equation}
@@ -320,76 +293,77 @@ The drawback of this study is that the experimental results are limited to a max
 
 \end{multicols}
 \noindent
-\begin{minipage}{\linewidth}
-\centering
-\hypertarget{tab:2}{}
-\captionof{table}{Evaluation of the proposed and baseline methods.}
-\vspace{-6pt}
-\footnotesize
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
-\toprule
-\textbf{No. of speakers} & \textbf{No. of frames} & \textbf{Detected} & \textbf{Accuracy (\%)} & \textbf{Average thresholds} & \textbf{average T\textsubscript{D} (Sec.) (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019})} & \textbf{The proposed method's average T\textsubscript{D} (Sec.)} \\ \midrule
-1 & 1019 & 1019 & 100 & 144 & 4.126 & 0.1748 \\ \addlinespace[0.3em]
-2 & 985 & 985 & 100 & 137 & 0.068 & 0.9864 \\ \addlinespace[0.3em]
-3 & 1057 & 1057 & 100 & 40 & 3.97 & 0.206 \\ \addlinespace[0.3em]
-4 & 1161 & 1160 & 99.9 & 130 & 3.94 & 0.212 \\ \addlinespace[0.3em]
-5 & 962 & 953 & 99.1 & 45 & 0.15 & 1.03 \\ \addlinespace[0.3em]
-6 & 786 & 786 & 100 & 142 & 4.33 & 0.134 \\ \addlinespace[0.3em]
-7 & 992 & 992 & 100 & 135 & 2.77 & 0.446 \\ \addlinespace[0.3em]
-8 & 785 & 785 & 100 & 66 & 0.665 & 0.867 \\ \addlinespace[0.3em]
-9 & 803 & 803 & 100 & 120 & 2.87 & 0.426 \\ \addlinespace[0.3em]
-10 & 896 & 896 & 100 & 129 & 3.34 & 0.332 \\ \addlinespace[0.3em]
-11 & 898 & 898 & 100 & 140 & 3.86 & 0.228 \\ \addlinespace[0.3em]
-12 & 819 & 819 & 100 & 144 & 3.835 & 0.233 \\ \addlinespace[0.3em]
-13 & 841 & 841 & 100 & 126 & 1.91 & 0.618 \\ \addlinespace[0.3em]
-14 & 794 & 794 & 100 & 91 & 1.55 & 0.69 \\ \addlinespace[0.3em]
-15 & 788 & 788 & 100 & 77 & 1.025 & 0.795 \\ \addlinespace[0.3em]
-16 & 771 & 771 & 100 & 90 & 1.03 & 0.794 \\ \addlinespace[0.3em]
-17 & 889 & 889 & 100 & 91 & 0.18 & 1.001 \\ \addlinespace[0.3em]
-18 & 945 & 945 & 100 & 135 & 3.515 & 0.297 \\ \addlinespace[0.3em]
-19 & 992 & 992 & 100 & 113 & 2.5515 & 0.489 \\ \addlinespace[0.3em]
-20 & 957 & 957 & 100 & 105 & 1.575 & 0.685 \\ \addlinespace[0.3em]
-21 & 867 & 867 & 100 & 129 & 2.13 & 0.574 \\ \addlinespace[0.3em]
-22 & 908 & 908 & 100 & 75 & 0.29 & 0.942 \\ \addlinespace[0.3em]
-23 & 932 & 932 & 100 & 134 & 0.56 & 0.888 \\ \addlinespace[0.3em]
-24 & 965 & 965 & 100 & 107 & 2.155 & 0.569 \\ \addlinespace[0.3em]
-25 & 973 & 973 & 100 & 138 & 2.205 & 0.559 \\ \addlinespace[0.3em]
-26 & 1018 & 1018 & 100 & 145 & 3.025 & 0.395 \\ \addlinespace[0.3em]
-27 & 1010 & 1010 & 100 & 121 & 0.58 & 0.539 \\ \addlinespace[0.3em]
-28 & 1223 & 1150 & 94 & 85 & 0.58 & 0.884 \\ \addlinespace[0.3em]
-29 & 1045 & 1045 & 100 & 145 & 0.12 & 1.024 \\ \addlinespace[0.3em]
-30 & 870 & 870 & 100 & 144 & 4.015 & 0.197 \\ \addlinespace[0.3em]
-Overall & 28164 & 28008 & 99.567 & 114 & 2.097 & 0.585 \\
-\bottomrule
-\end{tabularx}
+\begin{minipage}{\columnwidth}
+ \centering
+ \hypertarget{tab:2}{}
+ \captionof{table}{Evaluation of the proposed and baseline methods.}
+ \vspace{-10pt}
+
+ \footnotesize
+ \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
+  \toprule
+  \textbf{No. of speakers} & \textbf{No. of frames} & \textbf{Detected} & \textbf{Accuracy (\%)} & \textbf{Average thresholds} & \textbf{average T\textsubscript{D} (Sec.) (\hyperlink{ref:6}{Indrabayu \textit{et al.}, 2019})} & \textbf{The proposed method's average T\textsubscript{D} (Sec.)} \\ \midrule
+  1 & 1019 & 1019 & 100 & 144 & 4.126 & 0.1748 \\ \addlinespace[0.3em]
+  2 & 985 & 985 & 100 & 137 & 0.068 & 0.9864 \\ \addlinespace[0.3em]
+  3 & 1057 & 1057 & 100 & 40 & 3.97 & 0.206 \\ \addlinespace[0.3em]
+  4 & 1161 & 1160 & 99.9 & 130 & 3.94 & 0.212 \\ \addlinespace[0.3em]
+  5 & 962 & 953 & 99.1 & 45 & 0.15 & 1.03 \\ \addlinespace[0.3em]
+  6 & 786 & 786 & 100 & 142 & 4.33 & 0.134 \\ \addlinespace[0.3em]
+  7 & 992 & 992 & 100 & 135 & 2.77 & 0.446 \\ \addlinespace[0.3em]
+  8 & 785 & 785 & 100 & 66 & 0.665 & 0.867 \\ \addlinespace[0.3em]
+  9 & 803 & 803 & 100 & 120 & 2.87 & 0.426 \\ \addlinespace[0.3em]
+  10 & 896 & 896 & 100 & 129 & 3.34 & 0.332 \\ \addlinespace[0.3em]
+  11 & 898 & 898 & 100 & 140 & 3.86 & 0.228 \\ \addlinespace[0.3em]
+  12 & 819 & 819 & 100 & 144 & 3.835 & 0.233 \\ \addlinespace[0.3em]
+  13 & 841 & 841 & 100 & 126 & 1.91 & 0.618 \\ \addlinespace[0.3em]
+  14 & 794 & 794 & 100 & 91 & 1.55 & 0.69 \\ \addlinespace[0.3em]
+  15 & 788 & 788 & 100 & 77 & 1.025 & 0.795 \\ \addlinespace[0.3em]
+  16 & 771 & 771 & 100 & 90 & 1.03 & 0.794 \\ \addlinespace[0.3em]
+  17 & 889 & 889 & 100 & 91 & 0.18 & 1.001 \\ \addlinespace[0.3em]
+  18 & 945 & 945 & 100 & 135 & 3.515 & 0.297 \\ \addlinespace[0.3em]
+  19 & 992 & 992 & 100 & 113 & 2.5515 & 0.489 \\ \addlinespace[0.3em]
+  20 & 957 & 957 & 100 & 105 & 1.575 & 0.685 \\ \addlinespace[0.3em]
+  21 & 867 & 867 & 100 & 129 & 2.13 & 0.574 \\ \addlinespace[0.3em]
+  22 & 908 & 908 & 100 & 75 & 0.29 & 0.942 \\ \addlinespace[0.3em]
+  23 & 932 & 932 & 100 & 134 & 0.56 & 0.888 \\ \addlinespace[0.3em]
+  24 & 965 & 965 & 100 & 107 & 2.155 & 0.569 \\ \addlinespace[0.3em]
+  25 & 973 & 973 & 100 & 138 & 2.205 & 0.559 \\ \addlinespace[0.3em]
+  26 & 1018 & 1018 & 100 & 145 & 3.025 & 0.395 \\ \addlinespace[0.3em]
+  27 & 1010 & 1010 & 100 & 121 & 0.58 & 0.539 \\ \addlinespace[0.3em]
+  28 & 1223 & 1150 & 94 & 85 & 0.58 & 0.884 \\ \addlinespace[0.3em]
+  29 & 1045 & 1045 & 100 & 145 & 0.12 & 1.024 \\ \addlinespace[0.3em]
+  30 & 870 & 870 & 100 & 144 & 4.015 & 0.197 \\ \addlinespace[0.3em]
+  Overall & 28164 & 28008 & 99.567 & 114 & 2.097 & 0.585 \\
+  \bottomrule
+ \end{tabularx}
 \end{minipage}
 \par\vspace{6pt}
 
 \begin{multicols}{2}
 \section{CONCLUSIONS}
-The mouth detection time is an important issue in visual speech recognition. In this paper, a modification of VJA using an adaptive threshold was proposed. The experimental results have shown that our algorithm enhanced the mouth detection time with the baseline algorithm reduced to more than 3.5 times approximately. Consequently, the proposed algorithm gives a good solution for real-time visual speech recognition regarding the detection time enhancement. The drawback of this paper is that the experimental results are limited to a maximum distance of 8 ft from the camera; therefore, the maximum limit (150) may change at greater distances depending on the application and real-time implementation. Moreover, the limitation of the present study is an important direction for future validation using more diverse datasets.
+\hspace*{\parindent} The mouth detection time is an important issue in visual speech recognition. In this paper, a modification of VJA using an adaptive threshold was proposed. The experimental results have shown that our algorithm enhanced the mouth detection time with the baseline algorithm reduced to more than 3.5 times approximately. Consequently, the proposed algorithm gives a good solution for real-time visual speech recognition regarding the detection time enhancement. The drawback of this paper is that the experimental results are limited to a maximum distance of 8 ft from the camera; therefore, the maximum limit (150) may change at greater distances depending on the application and real-time implementation. Moreover, the limitation of the present study is an important direction for future validation using more diverse datasets.
 
 \subsection*{Acknowledgements:}
-\textbf{“The authors sincerely thank the original investigators,} \textbf{Wisam H Ali, R. Saeed, and H. Al-Muifraje, for their foundational work and for making the dataset from their published study} (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}) \textbf{available for this retrospective analysis.”}
+\hspace*{\parindent} \textbf{“The authors sincerely thank the original investigators,} \textbf{Wisam H Ali, R. Saeed, and H. Al-Muifraje, for their foundational work and for making the dataset from their published study} (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}) \textbf{available for this retrospective analysis.”}
 
 \subsection*{Ethical Statement:}
-\textbf{"The original data collection was conducted by the primary investigators} (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}) \textbf{with the official approval of their institutional university authorities at that time. Informed consent was explicitly obtained from all human volunteers by the original research team. For the present study, a secondary analysis was performed using this existing dataset, which was provided in a fully anonymized and de-identified format to protect participant confidentiality."}
+\hspace*{\parindent} \textbf{"The original data collection was conducted by the primary investigators} (\hyperlink{ref:1}{Wisam H Ali \textit{et al.}, 2020}) \textbf{with the official approval of their institutional university authorities at that time. Informed consent was explicitly obtained from all human volunteers by the original research team. For the present study, a secondary analysis was performed using this existing dataset, which was provided in a fully anonymized and de-identified format to protect participant confidentiality."}
 
 \subsection*{Author Contributions:}
 \noindent Study concept and design: M. E. Safi, E. I. Abbas, A. H. Ali; Analysis and interpretation of data: M. E. Safi, E. I. Abbas; Drafting of the manuscript: M. E. Safi, E. I. Abbas, A. H. Ali; Critical revision of the manuscript for important intellectual content: M. E. Safi, E. I. Abbas; Statistical analysis: M. E. Safi, E. I. Abbas, A. H. Ali; Administrative, technical, and material support: M. E. Safi, E. I. Abbas, A. H. Ali; Study supervision: M. E. Safi, E. I. Abbas, A. H. Ali.
 
 \subsection*{Conflict of Interest:}
-“The authors declare that they have no conflicts of interest related to the publication or funding of this manuscript.”
+\hspace*{\parindent} “The authors declare that they have no conflicts of interest related to the publication or funding of this manuscript.”
 
 \subsection*{Funding:}
-“The authors declare that no financial support, grants, or funding were received from any public, commercial, or non-profit organizations for the research, authorship, or publication of this article.”
+\hspace*{\parindent} “The authors declare that no financial support, grants, or funding were received from any public, commercial, or non-profit organizations for the research, authorship, or publication of this article.”
 
-\section*{REFERENCES}
+\section{REFERENCES}
 \begin{list}{}{
     \setlength{\leftmargin}{1.5em}
     \setlength{\itemindent}{-1.5em}
     \setlength{\parsep}{0pt}
-    \setlength{\itemsep}{6pt}
+    \setlength{\itemsep}{8pt}
 }
 \item \hypertarget{ref:1}{}Ali, Wisam H, R. Saeed, T., \& H. Al-Muifraje, M. (2020). FPGA Implementation of Visual Speech Recognition System based on NVGRAM-WNN. \textit{2020 International Conference on Computer Science and Software Engineering (CSASE)}, 132–137. DOI:\href{https://doi.org/10.1109/CSASE48920.2020.9142095}{{\urlstyle{same}\nolinkurl{https://doi.org/10.1109/CSASE48920.2020.9142095}}}
 
